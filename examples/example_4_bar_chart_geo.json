@@ -1,0 +1,63 @@
+{
+  "example_id": 4,
+  "description": "Geographic bar chart — Countries with most recruiting diabetes trials",
+  "request": {
+    "query": "Which countries have the most recruiting trials for diabetes?",
+    "condition": "diabetes"
+  },
+  "response": {
+    "visualization": {
+      "type": "bar_chart",
+      "title": "Top Countries by Number of Recruiting Diabetes Trials",
+      "encoding": {
+        "x": {"field": "country", "type": "nominal", "label": "Country"},
+        "y": {"field": "trial_count", "type": "quantitative", "label": "Number of Trials"}
+      },
+      "data": [
+        {"country": "United States", "trial_count": 1847, "citations": [
+          {"nct_id": "NCT04476446", "excerpt": "United States", "field": "countries"},
+          {"nct_id": "NCT04601831", "excerpt": "United States", "field": "countries"},
+          {"nct_id": "NCT04632277", "excerpt": "United States", "field": "countries"}
+        ]},
+        {"country": "China", "trial_count": 743, "citations": [
+          {"nct_id": "NCT04540848", "excerpt": "China", "field": "countries"},
+          {"nct_id": "NCT04612218", "excerpt": "China", "field": "countries"}
+        ]},
+        {"country": "France", "trial_count": 412, "citations": [
+          {"nct_id": "NCT04509986", "excerpt": "France", "field": "countries"},
+          {"nct_id": "NCT04622111", "excerpt": "France", "field": "countries"}
+        ]},
+        {"country": "Germany", "trial_count": 389, "citations": [
+          {"nct_id": "NCT04548791", "excerpt": "Germany", "field": "countries"},
+          {"nct_id": "NCT04638529", "excerpt": "Germany", "field": "countries"}
+        ]},
+        {"country": "United Kingdom", "trial_count": 356, "citations": [
+          {"nct_id": "NCT04514926", "excerpt": "United Kingdom", "field": "countries"},
+          {"nct_id": "NCT04603378", "excerpt": "United Kingdom", "field": "countries"}
+        ]},
+        {"country": "Canada", "trial_count": 298, "citations": [
+          {"nct_id": "NCT04531943", "excerpt": "Canada", "field": "countries"}
+        ]},
+        {"country": "India", "trial_count": 267, "citations": [
+          {"nct_id": "NCT04522765", "excerpt": "India", "field": "countries"}
+        ]},
+        {"country": "Spain", "trial_count": 231, "citations": [
+          {"nct_id": "NCT04537884", "excerpt": "Spain", "field": "countries"}
+        ]},
+        {"country": "Italy", "trial_count": 218, "citations": [
+          {"nct_id": "NCT04519476", "excerpt": "Italy", "field": "countries"}
+        ]},
+        {"country": "Netherlands", "trial_count": 187, "citations": [
+          {"nct_id": "NCT04544228", "excerpt": "Netherlands", "field": "countries"}
+        ]}
+      ]
+    },
+    "meta": {
+      "query_interpretation": "User wants to identify which countries have the highest number of currently recruiting clinical trials for diabetes.",
+      "filters_applied": {"condition": "diabetes"},
+      "total_trials_fetched": 1000,
+      "source": "clinicaltrials.gov",
+      "notes": "Counts reflect trials with at least one location in the listed country. A trial with sites in multiple countries is counted once per country."
+    }
+  }
+}

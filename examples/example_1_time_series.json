@@ -1,0 +1,68 @@
+{
+  "example_id": 1,
+  "description": "Time series — Pembrolizumab trials per year since 2015",
+  "request": {
+    "query": "How has the number of Pembrolizumab trials changed per year since 2015?",
+    "drug_name": "Pembrolizumab",
+    "start_year": 2015
+  },
+  "response": {
+    "visualization": {
+      "type": "time_series",
+      "title": "Pembrolizumab Clinical Trials Started Per Year (2015–2024)",
+      "encoding": {
+        "x": {"field": "year", "type": "temporal", "label": "Year"},
+        "y": {"field": "trial_count", "type": "quantitative", "label": "Number of Trials"}
+      },
+      "data": [
+        {"year": 2015, "trial_count": 48, "citations": [
+          {"nct_id": "NCT02142738", "excerpt": "2015-03-01", "field": "start_date"},
+          {"nct_id": "NCT02364921", "excerpt": "2015-07-15", "field": "start_date"}
+        ]},
+        {"year": 2016, "trial_count": 97, "citations": [
+          {"nct_id": "NCT02684006", "excerpt": "2016-02-10", "field": "start_date"},
+          {"nct_id": "NCT02759641", "excerpt": "2016-06-20", "field": "start_date"}
+        ]},
+        {"year": 2017, "trial_count": 156, "citations": [
+          {"nct_id": "NCT03065387", "excerpt": "2017-01-18", "field": "start_date"},
+          {"nct_id": "NCT03179436", "excerpt": "2017-05-30", "field": "start_date"}
+        ]},
+        {"year": 2018, "trial_count": 203, "citations": [
+          {"nct_id": "NCT03412877", "excerpt": "2018-03-05", "field": "start_date"},
+          {"nct_id": "NCT03520686", "excerpt": "2018-08-22", "field": "start_date"}
+        ]},
+        {"year": 2019, "trial_count": 241, "citations": [
+          {"nct_id": "NCT03706326", "excerpt": "2019-01-14", "field": "start_date"},
+          {"nct_id": "NCT03914430", "excerpt": "2019-09-11", "field": "start_date"}
+        ]},
+        {"year": 2020, "trial_count": 198, "citations": [
+          {"nct_id": "NCT04195698", "excerpt": "2020-02-28", "field": "start_date"},
+          {"nct_id": "NCT04303962", "excerpt": "2020-07-01", "field": "start_date"}
+        ]},
+        {"year": 2021, "trial_count": 224, "citations": [
+          {"nct_id": "NCT04567823", "excerpt": "2021-01-20", "field": "start_date"},
+          {"nct_id": "NCT04739098", "excerpt": "2021-06-15", "field": "start_date"}
+        ]},
+        {"year": 2022, "trial_count": 187, "citations": [
+          {"nct_id": "NCT05023434", "excerpt": "2022-03-10", "field": "start_date"},
+          {"nct_id": "NCT05198765", "excerpt": "2022-09-01", "field": "start_date"}
+        ]},
+        {"year": 2023, "trial_count": 162, "citations": [
+          {"nct_id": "NCT05612938", "excerpt": "2023-02-14", "field": "start_date"},
+          {"nct_id": "NCT05784321", "excerpt": "2023-07-20", "field": "start_date"}
+        ]},
+        {"year": 2024, "trial_count": 89, "citations": [
+          {"nct_id": "NCT06123456", "excerpt": "2024-01-08", "field": "start_date"},
+          {"nct_id": "NCT06234567", "excerpt": "2024-04-15", "field": "start_date"}
+        ]}
+      ]
+    },
+    "meta": {
+      "query_interpretation": "User wants a year-over-year count of clinical trials involving Pembrolizumab starting from 2015 to present.",
+      "filters_applied": {"drug_name": "Pembrolizumab", "start_year": 2015},
+      "total_trials_fetched": 1605,
+      "source": "clinicaltrials.gov",
+      "notes": "Only trials with a recorded startDate are included. The 2024 count is lower as the year is ongoing and many trials may not yet be registered."
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "example_id": 2,
+  "description": "Bar chart — Phase distribution for lung cancer trials",
+  "request": {
+    "query": "How are lung cancer trials distributed across phases?",
+    "condition": "lung cancer"
+  },
+  "response": {
+    "visualization": {
+      "type": "bar_chart",
+      "title": "Lung Cancer Clinical Trials by Phase",
+      "encoding": {
+        "x": {"field": "phase_label", "type": "nominal", "label": "Phase"},
+        "y": {"field": "trial_count", "type": "quantitative", "label": "Number of Trials"}
+      },
+      "data": [
+        {"phase_label": "Phase 2", "trial_count": 1842, "citations": [
+          {"nct_id": "NCT03976375", "excerpt": "Phase 2", "field": "phase_label"},
+          {"nct_id": "NCT04263051", "excerpt": "Phase 2", "field": "phase_label"},
+          {"nct_id": "NCT04487080", "excerpt": "Phase 2", "field": "phase_label"}
+        ]},
+        {"phase_label": "Phase 1", "trial_count": 1534, "citations": [
+          {"nct_id": "NCT03845270", "excerpt": "Phase 1", "field": "phase_label"},
+          {"nct_id": "NCT04179552", "excerpt": "Phase 1", "field": "phase_label"},
+          {"nct_id": "NCT04631913", "excerpt": "Phase 1", "field": "phase_label"}
+        ]},
+        {"phase_label": "Phase 3", "trial_count": 987, "citations": [
+          {"nct_id": "NCT02486718", "excerpt": "Phase 3", "field": "phase_label"},
+          {"nct_id": "NCT03134118", "excerpt": "Phase 3", "field": "phase_label"},
+          {"nct_id": "NCT04116541", "excerpt": "Phase 3", "field": "phase_label"}
+        ]},
+        {"phase_label": "Phase 1 / Phase 2", "trial_count": 743, "citations": [
+          {"nct_id": "NCT04042792", "excerpt": "Phase 1 / Phase 2", "field": "phase_label"},
+          {"nct_id": "NCT04307563", "excerpt": "Phase 1 / Phase 2", "field": "phase_label"}
+        ]},
+        {"phase_label": "N/A", "trial_count": 612, "citations": [
+          {"nct_id": "NCT04053634", "excerpt": "N/A", "field": "phase_label"},
+          {"nct_id": "NCT04285671", "excerpt": "N/A", "field": "phase_label"}
+        ]},
+        {"phase_label": "Early Phase 1", "trial_count": 124, "citations": [
+          {"nct_id": "NCT04591847", "excerpt": "Early Phase 1", "field": "phase_label"}
+        ]},
+        {"phase_label": "Phase 4", "trial_count": 98, "citations": [
+          {"nct_id": "NCT03571360", "excerpt": "Phase 4", "field": "phase_label"}
+        ]}
+      ]
+    },
+    "meta": {
+      "query_interpretation": "User wants to see how lung cancer clinical trials are distributed across different clinical phases.",
+      "filters_applied": {"condition": "lung cancer"},
+      "total_trials_fetched": 5940,
+      "source": "clinicaltrials.gov",
+      "notes": "N/A phase includes observational studies and registries. Phase 1/Phase 2 are trials spanning multiple phases."
+    }
+  }
+}

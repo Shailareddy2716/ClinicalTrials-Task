@@ -1,0 +1,78 @@
+{
+  "example_id": 5,
+  "description": "Network graph — Sponsor-drug network for breast cancer trials",
+  "request": {
+    "query": "Show a network of sponsors and drugs for breast cancer trials",
+    "condition": "breast cancer"
+  },
+  "response": {
+    "visualization": {
+      "type": "network_graph",
+      "title": "Sponsor–Drug Network for Breast Cancer Trials",
+      "encoding": {
+        "nodes": {"field": "id", "label_field": "label", "type_field": "type"},
+        "edges": {"source": "source", "target": "target", "weight": "weight"}
+      },
+      "data": [
+        {
+          "nodes": [
+            {"id": "sponsor:Roche", "label": "Roche", "type": "sponsor", "sponsor_class": "INDUSTRY"},
+            {"id": "sponsor:Pfizer", "label": "Pfizer", "type": "sponsor", "sponsor_class": "INDUSTRY"},
+            {"id": "sponsor:AstraZeneca", "label": "AstraZeneca", "type": "sponsor", "sponsor_class": "INDUSTRY"},
+            {"id": "sponsor:Eli Lilly", "label": "Eli Lilly", "type": "sponsor", "sponsor_class": "INDUSTRY"},
+            {"id": "sponsor:Merck", "label": "Merck", "type": "sponsor", "sponsor_class": "INDUSTRY"},
+            {"id": "sponsor:NCI", "label": "National Cancer Institute", "type": "sponsor", "sponsor_class": "NIH"},
+            {"id": "sponsor:Novartis", "label": "Novartis", "type": "sponsor", "sponsor_class": "INDUSTRY"},
+            {"id": "drug:Trastuzumab", "label": "Trastuzumab", "type": "drug"},
+            {"id": "drug:Pertuzumab", "label": "Pertuzumab", "type": "drug"},
+            {"id": "drug:Palbociclib", "label": "Palbociclib", "type": "drug"},
+            {"id": "drug:Olaparib", "label": "Olaparib", "type": "drug"},
+            {"id": "drug:Pembrolizumab", "label": "Pembrolizumab", "type": "drug"},
+            {"id": "drug:Everolimus", "label": "Everolimus", "type": "drug"},
+            {"id": "drug:Abemaciclib", "label": "Abemaciclib", "type": "drug"},
+            {"id": "drug:Capecitabine", "label": "Capecitabine", "type": "drug"}
+          ],
+          "edges": [
+            {"source": "sponsor:Roche", "target": "drug:Trastuzumab", "weight": 89, "citations": [
+              {"nct_id": "NCT01234567", "excerpt": "Roche", "field": "sponsor_name"},
+              {"nct_id": "NCT01456789", "excerpt": "Roche", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:Roche", "target": "drug:Pertuzumab", "weight": 64, "citations": [
+              {"nct_id": "NCT01276041", "excerpt": "Roche", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:Pfizer", "target": "drug:Palbociclib", "weight": 71, "citations": [
+              {"nct_id": "NCT01740427", "excerpt": "Pfizer", "field": "sponsor_name"},
+              {"nct_id": "NCT01942135", "excerpt": "Pfizer", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:AstraZeneca", "target": "drug:Olaparib", "weight": 52, "citations": [
+              {"nct_id": "NCT02000622", "excerpt": "AstraZeneca", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:Merck", "target": "drug:Pembrolizumab", "weight": 67, "citations": [
+              {"nct_id": "NCT02447003", "excerpt": "Merck", "field": "sponsor_name"},
+              {"nct_id": "NCT02819518", "excerpt": "Merck", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:Novartis", "target": "drug:Everolimus", "weight": 38, "citations": [
+              {"nct_id": "NCT00939770", "excerpt": "Novartis", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:Eli Lilly", "target": "drug:Abemaciclib", "weight": 44, "citations": [
+              {"nct_id": "NCT02763566", "excerpt": "Eli Lilly", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:NCI", "target": "drug:Capecitabine", "weight": 29, "citations": [
+              {"nct_id": "NCT00003435", "excerpt": "National Cancer Institute", "field": "sponsor_name"}
+            ]},
+            {"source": "sponsor:NCI", "target": "drug:Trastuzumab", "weight": 41, "citations": [
+              {"nct_id": "NCT00004067", "excerpt": "National Cancer Institute", "field": "sponsor_name"}
+            ]}
+          ]
+        }
+      ]
+    },
+    "meta": {
+      "query_interpretation": "User wants to visualize the relationship network between sponsors and drugs involved in breast cancer clinical trials.",
+      "filters_applied": {"condition": "breast cancer"},
+      "total_trials_fetched": 1000,
+      "source": "clinicaltrials.gov",
+      "notes": "Graph is capped at top 50 nodes by edge weight for readability. Edge weight = number of trials connecting that sponsor-drug pair."
+    }
+  }
+}

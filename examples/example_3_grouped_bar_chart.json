@@ -1,0 +1,57 @@
+{
+  "example_id": 3,
+  "description": "Grouped bar chart — Compare phases for Pembrolizumab vs Nivolumab",
+  "request": {
+    "query": "Compare phases for trials involving Pembrolizumab vs Nivolumab"
+  },
+  "response": {
+    "visualization": {
+      "type": "grouped_bar_chart",
+      "title": "Phase Distribution: Pembrolizumab vs Nivolumab Trials",
+      "encoding": {
+        "x": {"field": "group", "type": "nominal", "label": "Phase"},
+        "y": {"field": "trial_count", "type": "quantitative", "label": "Number of Trials"},
+        "series": {"field": "series", "type": "nominal", "label": "Drug"}
+      },
+      "data": [
+        {"group": "Phase 1", "series": "Pembrolizumab", "trial_count": 312, "citations": [
+          {"nct_id": "NCT02054806", "excerpt": "Pembrolizumab", "field": "intervention_names"},
+          {"nct_id": "NCT02178722", "excerpt": "Pembrolizumab", "field": "intervention_names"}
+        ]},
+        {"group": "Phase 1", "series": "Nivolumab", "trial_count": 287, "citations": [
+          {"nct_id": "NCT01928394", "excerpt": "Nivolumab", "field": "intervention_names"},
+          {"nct_id": "NCT02060188", "excerpt": "Nivolumab", "field": "intervention_names"}
+        ]},
+        {"group": "Phase 2", "series": "Pembrolizumab", "trial_count": 578, "citations": [
+          {"nct_id": "NCT02335411", "excerpt": "Pembrolizumab", "field": "intervention_names"},
+          {"nct_id": "NCT02439711", "excerpt": "Pembrolizumab", "field": "intervention_names"}
+        ]},
+        {"group": "Phase 2", "series": "Nivolumab", "trial_count": 412, "citations": [
+          {"nct_id": "NCT02285062", "excerpt": "Nivolumab", "field": "intervention_names"},
+          {"nct_id": "NCT02408861", "excerpt": "Nivolumab", "field": "intervention_names"}
+        ]},
+        {"group": "Phase 3", "series": "Pembrolizumab", "trial_count": 234, "citations": [
+          {"nct_id": "NCT02220894", "excerpt": "Pembrolizumab", "field": "intervention_names"},
+          {"nct_id": "NCT02362594", "excerpt": "Pembrolizumab", "field": "intervention_names"}
+        ]},
+        {"group": "Phase 3", "series": "Nivolumab", "trial_count": 198, "citations": [
+          {"nct_id": "NCT01668784", "excerpt": "Nivolumab", "field": "intervention_names"},
+          {"nct_id": "NCT02041533", "excerpt": "Nivolumab", "field": "intervention_names"}
+        ]},
+        {"group": "Phase 4", "series": "Pembrolizumab", "trial_count": 41, "citations": [
+          {"nct_id": "NCT04223856", "excerpt": "Pembrolizumab", "field": "intervention_names"}
+        ]},
+        {"group": "Phase 4", "series": "Nivolumab", "trial_count": 38, "citations": [
+          {"nct_id": "NCT03452514", "excerpt": "Nivolumab", "field": "intervention_names"}
+        ]}
+      ]
+    },
+    "meta": {
+      "query_interpretation": "User wants a side-by-side comparison of the phase distribution of clinical trials for Pembrolizumab versus Nivolumab.",
+      "filters_applied": {},
+      "total_trials_fetched": 2200,
+      "source": "clinicaltrials.gov",
+      "notes": "Two separate API calls were made — one per drug — and results were merged. Trials containing both drugs are counted in both series."
+    }
+  }
+}
