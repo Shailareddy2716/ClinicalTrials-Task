@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicalTrials Explorer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: rgba(255,255,255,0.07);
+    --accent: #4fffb0;
+    --accent2: #4f9fff;
+    --text: #f0f4ff;
+    --muted: #6b7a99;
+    --danger: #ff6b6b;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Instrument Serif', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,255,176,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,255,176,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-tag::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* Query form */
+  .query-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .query-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .query-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  textarea {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 12px 16px;
+    resize: none;
+    height: 56px;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  textarea:focus { border-color: rgba(79,255,176,0.4); }
+  textarea::placeholder { color: var(--muted); }
+
+  .run-btn {
+    background: var(--accent);
+    color: #0a0e1a;
+    border: none;
+    border-radius: 8px;
+    padding: 0 24px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    height: 56px;
+  }
+
+  .run-btn:hover { background: #6fffbf; transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Optional fields */
+  .optional-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px;
+  }
+
+  .opt-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .opt-field label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .opt-field input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .opt-field input:focus { border-color: rgba(79,255,176,0.4); }
+  .opt-field input::placeholder { color: var(--muted); }
+
+  /* Quick examples */
+  .examples-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 2rem;
+  }
+
+  .example-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+
+  .example-chip:hover {
+    border-color: rgba(79,255,176,0.3);
+    color: var(--accent);
+    background: rgba(79,255,176,0.05);
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .status-bar.visible { display: flex; }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-dot.ok { background: var(--accent); }
+  .status-dot.err { background: var(--danger); }
+
+  /* Result section */
+  #result { display: none; }
+  #result.visible { display: block; }
+
+  .result-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+  }
+
+  .result-title {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .viz-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(79,255,176,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(79,255,176,0.2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Meta cards */
+  .meta-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .meta-card-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .meta-card-value {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    word-break: break-word;
+  }
+
+  .meta-card-value.accent { color: var(--accent); font-family: var(--mono); }
+
+  /* Interpretation */
+  .interpretation {
+    background: var(--surface);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin-bottom: 1.5rem;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* Chart */
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .chart-canvas-wrap {
+    position: relative;
+    height: 380px;
+  }
+
+  /* Network */
+  .network-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .network-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .network-col h4 {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .node-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    margin: 3px;
+    color: var(--text);
+  }
+
+  .node-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .node-dot.sponsor { background: var(--accent2); }
+  .node-dot.drug { background: var(--accent); }
+
+  .edge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .edge-row:last-child { border-bottom: none; }
+
+  .edge-weight {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(79,255,176,0.08);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  /* Citations */
+  .citations-section { margin-bottom: 2rem; }
+
+  .citations-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 0.75rem;
+  }
+
+  .citations-toggle:hover { border-color: rgba(79,255,176,0.3); color: var(--accent); }
+
+  .citations-list { display: none; }
+  .citations-list.open { display: block; }
+
+  .citation-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .citation-item:last-child { border-bottom: none; }
+
+  .nct-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nct-link:hover { text-decoration: underline; }
+
+  .citation-excerpt {
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .citation-field {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+
+  /* Error */
+  .error-card {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--danger);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .error-card.visible { display: block; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-tag">ClinicalTrials.gov · Query Agent</div>
+    <h1>Clinical Trial<br><em>Explorer</em></h1>
+    <p class="subtitle">Ask anything about clinical trials — get instant visualizations backed by live data</p>
+  </header>
+
+  <div class="query-card">
+    <div class="query-label">Natural language query</div>
+    <div class="query-input-row">
+      <textarea id="queryInput" placeholder="e.g. How are lung cancer trials distributed across phases?" rows="2"></textarea>
+      <button class="run-btn" id="runBtn" onclick="runQuery()">RUN →</button>
+    </div>
+    <div class="optional-grid">
+      <div class="opt-field">
+        <label>Drug name</label>
+        <input type="text" id="drugName" placeholder="Pembrolizumab">
+      </div>
+      <div class="opt-field">
+        <label>Condition</label>
+        <input type="text" id="condition" placeholder="lung cancer">
+      </div>
+      <div class="opt-field">
+        <label>Start year</label>
+        <input type="number" id="startYear" placeholder="2015">
+      </div>
+      <div class="opt-field">
+        <label>End year</label>
+        <input type="number" id="endYear" placeholder="2024">
+      </div>
+      <div class="opt-field">
+        <label>Country</label>
+        <input type="text" id="country" placeholder="United States">
+      </div>
+      <div class="opt-field">
+        <label>Max results</label>
+        <input type="number" id="maxResults" placeholder="100">
+      </div>
+    </div>
+  </div>
+
+  <div class="examples-row">
+    <span class="example-chip" onclick="setExample('How are lung cancer trials distributed across phases?', '', 'lung cancer')">Lung cancer phases</span>
+    <span class="example-chip" onclick="setExample('How many breast cancer trials started each year?', '', 'breast cancer')">Breast cancer over time</span>
+    <span class="example-chip" onclick="setExample('Compare phases for trials involving Pembrolizumab vs Nivolumab', '', '')">Pembrolizumab vs Nivolumab</span>
+    <span class="example-chip" onclick="setExample('Which countries have the most diabetes trials?', '', 'diabetes')">Diabetes by country</span>
+    <span class="example-chip" onclick="setExample('Show a sponsor and drug network for breast cancer', '', 'breast cancer')">Breast cancer network</span>
+    <span class="example-chip" onclick="setExample('What are the most common intervention types for cancer trials?', '', 'cancer')">Cancer interventions</span>
+  </div>
+
+  <div class="status-bar" id="statusBar">
+    <div class="spinner" id="spinner"></div>
+    <span id="statusText">Querying agent...</span>
+  </div>
+
+  <div class="error-card" id="errorCard"></div>
+
+  <div id="result">
+    <div class="result-header">
+      <div class="result-title" id="chartTitle"></div>
+      <div class="viz-badge" id="vizBadge"></div>
+    </div>
+
+    <div class="interpretation" id="interpretation"></div>
+
+    <div class="meta-row" id="metaRow"></div>
+
+    <div class="chart-wrap" id="chartWrap">
+      <div class="chart-canvas-wrap">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </div>
+
+    <div class="network-wrap" id="networkWrap" style="display:none">
+      <div class="network-grid">
+        <div>
+          <h4>Nodes</h4>
+          <div id="networkNodes"></div>
+        </div>
+        <div>
+          <h4>Top connections</h4>
+          <div id="networkEdges"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="citations-section">
+      <button class="citations-toggle" onclick="toggleCitations()">▸ SHOW SOURCE CITATIONS</button>
+      <div class="citations-list" id="citationsList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let chartInstance = null;
+
+function setExample(query, drug, condition) {
+  document.getElementById('queryInput').value = query;
+  document.getElementById('drugName').value = drug;
+  document.getElementById('condition').value = condition;
+}
+
+function toggleCitations() {
+  const list = document.getElementById('citationsList');
+  const btn = document.querySelector('.citations-toggle');
+  list.classList.toggle('open');
+  btn.textContent = list.classList.contains('open') ? '▾ HIDE SOURCE CITATIONS' : '▸ SHOW SOURCE CITATIONS';
+}
+
+function setStatus(msg, loading = true) {
+  const bar = document.getElementById('statusBar');
+  const spinner = document.getElementById('spinner');
+  const text = document.getElementById('statusText');
+  bar.classList.add('visible');
+  spinner.style.display = loading ? 'block' : 'none';
+  text.textContent = msg;
+}
+
+function hideStatus() {
+  document.getElementById('statusBar').classList.remove('visible');
+}
+
+async function runQuery() {
+  const query = document.getElementById('queryInput').value.trim();
+  if (!query) return;
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  document.getElementById('result').classList.remove('visible');
+  document.getElementById('errorCard').classList.remove('visible');
+  document.getElementById('errorCard').style.display = 'none';
+
+  setStatus('Parsing query with AI...', true);
+
+  const body = { query };
+  const drug = document.getElementById('drugName').value.trim();
+  const condition = document.getElementById('condition').value.trim();
+  const startYear = document.getElementById('startYear').value.trim();
+  const endYear = document.getElementById('endYear').value.trim();
+  const country = document.getElementById('country').value.trim();
+  const maxResults = document.getElementById('maxResults').value.trim();
+
+  if (drug) body.drug_name = drug;
+  if (condition) body.condition = condition;
+  if (startYear) body.start_year = parseInt(startYear);
+  if (endYear) body.end_year = parseInt(endYear);
+  if (country) body.country = country;
+  if (maxResults) body.max_results = parseInt(maxResults);
+
+  try {
+    setStatus('Fetching trials from ClinicalTrials.gov...', true);
+
+    const resp = await fetch('http://127.0.0.1:8000/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    const data = await resp.json();
+
+    if (!resp.ok) {
+      throw new Error(data.error || JSON.stringify(data));
+    }
+
+    setStatus('Rendering visualization...', true);
+    renderResult(data);
+    hideStatus();
+
+  } catch (err) {
+    hideStatus();
+    const ec = document.getElementById('errorCard');
+    ec.style.display = 'block';
+    ec.classList.add('visible');
+    ec.textContent = '⚠ ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function renderResult(data) {
+  const viz = data.visualization;
+  const meta = data.meta;
+
+  document.getElementById('chartTitle').textContent = viz.title;
+  document.getElementById('vizBadge').textContent = viz.type.replace(/_/g, ' ');
+  document.getElementById('interpretation').textContent = '"' + meta.query_interpretation + '"';
+
+  // Meta cards
+  const metaRow = document.getElementById('metaRow');
+  metaRow.innerHTML = '';
+  const metaItems = [
+    { label: 'Trials fetched', value: meta.total_trials_fetched.toLocaleString(), accent: true },
+    { label: 'Source', value: meta.source },
+    { label: 'Filters', value: Object.entries(meta.filters_applied || {}).map(([k,v]) => `${k}: ${v}`).join(', ') || 'none' },
+  ];
+  if (meta.notes) metaItems.push({ label: 'Notes', value: meta.notes });
+  metaItems.forEach(item => {
+    metaRow.innerHTML += `<div class="meta-card">
+      <div class="meta-card-label">${item.label}</div>
+      <div class="meta-card-value ${item.accent ? 'accent' : ''}">${item.value}</div>
+    </div>`;
+  });
+
+  // Show/hide chart vs network
+  const chartWrap = document.getElementById('chartWrap');
+  const networkWrap = document.getElementById('networkWrap');
+
+  if (viz.type === 'network_graph') {
+    chartWrap.style.display = 'none';
+    networkWrap.style.display = 'block';
+    renderNetwork(viz.data[0]);
+  } else {
+    chartWrap.style.display = 'block';
+    networkWrap.style.display = 'none';
+    renderChart(viz);
+  }
+
+  // Citations
+  renderCitations(viz.data);
+
+  document.getElementById('result').classList.add('visible');
+  document.getElementById('citationsList').classList.remove('open');
+  document.querySelector('.citations-toggle').textContent = '▸ SHOW SOURCE CITATIONS';
+}
+
+const CHART_COLORS = [
+  '#4fffb0','#4f9fff','#ff9f4f','#ff4f9f','#bf4fff',
+  '#4fffef','#ffef4f','#ff6b6b','#4fff6b','#6b4fff'
+];
+
+function renderChart(viz) {
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  const data = viz.data;
+  const enc = viz.encoding;
+  const type = viz.type;
+
+  Chart.defaults.color = '#6b7a99';
+  Chart.defaults.font.family = "'DM Mono', monospace";
+  Chart.defaults.font.size = 11;
+
+  if (type === 'bar_chart') {
+    const xField = enc.x?.field || Object.keys(data[0]).find(k => k !== 'trial_count' && k !== 'citations');
+    const yField = enc.y?.field || 'trial_count';
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d[xField]),
+        datasets: [{
+          data: data.map(d => d[yField]),
+          backgroundColor: data.map((_, i) => CHART_COLORS[i % CHART_COLORS.length] + '99'),
+          borderColor: data.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]),
+          borderWidth: 1,
+          borderRadius: 4,
+        }]
+      },
+      options: chartOptions(enc.y?.label || yField)
+    });
+  }
+
+  else if (type === 'grouped_bar_chart') {
+    const groups = [...new Set(data.map(d => d.group))];
+    const series = [...new Set(data.map(d => d.series))];
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: groups,
+        datasets: series.map((s, i) => ({
+          label: s,
+          data: groups.map(g => {
+            const found = data.find(d => d.group === g && d.series === s);
+            return found ? found.trial_count : 0;
+          }),
+          backgroundColor: CHART_COLORS[i % CHART_COLORS.length] + '99',
+          borderColor: CHART_COLORS[i % CHART_COLORS.length],
+          borderWidth: 1,
+          borderRadius: 4,
+        }))
+      },
+      options: { ...chartOptions('Number of Trials'), plugins: { ...chartOptions().plugins, legend: { display: true, labels: { color: '#6b7a99', font: { family: "'DM Mono'", size: 11 } } } } }
+    });
+  }
+
+  else if (type === 'time_series') {
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d => d.year || d[enc.x?.field]),
+        datasets: [{
+          data: data.map(d => d.trial_count || d[enc.y?.field]),
+          borderColor: '#4fffb0',
+          backgroundColor: 'rgba(79,255,176,0.08)',
+          borderWidth: 2,
+          pointBackgroundColor: '#4fffb0',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          tension: 0.3,
+          fill: true,
+        }]
+      },
+      options: chartOptions(enc.y?.label || 'Number of Trials')
+    });
+  }
+
+  else if (type === 'scatter_plot') {
+    chartInstance = new Chart(ctx, {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          data: data.map(d => ({ x: d[enc.x?.field || 'year'], y: d[enc.y?.field || 'enrollment'] })),
+          backgroundColor: '#4f9fff88',
+          borderColor: '#4f9fff',
+          pointRadius: 5,
+        }]
+      },
+      options: chartOptions(enc.y?.label || 'Enrollment')
+    });
+  }
+
+  else if (type === 'histogram') {
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.map(d => d.bin || d[enc.x?.field]),
+        datasets: [{
+          data: data.map(d => d.count || d[enc.y?.field]),
+          backgroundColor: '#bf4fff99',
+          borderColor: '#bf4fff',
+          borderWidth: 1,
+          borderRadius: 2,
+        }]
+      },
+      options: { ...chartOptions(enc.y?.label || 'Count'), plugins: { ...chartOptions().plugins }, scales: { ...chartOptions().scales, x: { ...chartOptions().scales.x, ticks: { ...chartOptions().scales.x.ticks, maxRotation: 45 } } } }
+    });
+  }
+}
+
+function chartOptions(yLabel = '') {
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1a2235',
+        borderColor: 'rgba(255,255,255,0.07)',
+        borderWidth: 1,
+        titleColor: '#f0f4ff',
+        bodyColor: '#6b7a99',
+        padding: 10,
+        cornerRadius: 6,
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: '#6b7a99' },
+        border: { color: 'rgba(255,255,255,0.07)' }
+      },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: '#6b7a99' },
+        border: { color: 'rgba(255,255,255,0.07)' },
+        title: { display: !!yLabel, text: yLabel, color: '#6b7a99', font: { size: 11 } }
+      }
+    }
+  };
+}
+
+function renderNetwork(netData) {
+  const nodesEl = document.getElementById('networkNodes');
+  const edgesEl = document.getElementById('networkEdges');
+  nodesEl.innerHTML = '';
+  edgesEl.innerHTML = '';
+
+  (netData.nodes || []).forEach(n => {
+    nodesEl.innerHTML += `<span class="node-pill">
+      <span class="node-dot ${n.type}"></span>${n.label}
+    </span>`;
+  });
+
+  const sorted = [...(netData.edges || [])].sort((a,b) => b.weight - a.weight).slice(0, 15);
+  sorted.forEach(e => {
+    const srcLabel = (netData.nodes || []).find(n => n.id === e.source)?.label || e.source;
+    const tgtLabel = (netData.nodes || []).find(n => n.id === e.target)?.label || e.target;
+    edgesEl.innerHTML += `<div class="edge-row">
+      <span>${srcLabel} → ${tgtLabel}</span>
+      <span class="edge-weight">${e.weight}</span>
+    </div>`;
+  });
+}
+
+function renderCitations(data) {
+  const list = document.getElementById('citationsList');
+  list.innerHTML = '';
+  let count = 0;
+  data.forEach(point => {
+    (point.citations || []).forEach(c => {
+      if (count++ > 30) return;
+      list.innerHTML += `<div class="citation-item">
+        <a class="nct-link" href="https://clinicaltrials.gov/study/${c.nct_id}" target="_blank">${c.nct_id}</a>
+        <span class="citation-excerpt">${c.excerpt}</span>
+        <span class="citation-field">${c.field || ''}</span>
+      </div>`;
+    });
+  });
+}
+
+// Enter key support
+document.getElementById('queryInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runQuery(); }
+});
+</script>
+</body>
+</html>
