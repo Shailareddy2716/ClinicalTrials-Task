@@ -11,75 +11,44 @@ from typing import Any, Optional
 
 BASE_URL = "https://clinicaltrials.gov/api/v2/studies"
 
-# Fields we always fetch — covers all viz types without over-fetching
-DEFAULT_FIELDS = [
-    "NCTId",
-    "BriefTitle",
-    "OverallStatus",
-    "Phase",
-    "StartDate",
-    "CompletionDate",
-    "Condition",
-    "InterventionName",
-    "InterventionType",
-    "LeadSponsorName",
-    "SponsorClass",
-    "LocationCountry",
-    "EnrollmentCount",
-    "StudyType",
-    "PrimaryOutcomeMeasure",
-]
-
 
 def _build_query_expr(
     drug_name: Optional[str],
     condition: Optional[str],
     sponsor: Optional[str],
+    start_year: Optional[int],
+    end_year: Optional[int],
 ) -> str:
-    """Build the AREA[] query expression for ClinicalTrials.gov v2 API."""
+    """Build the query.term expression for ClinicalTrials.gov v2 API."""
     parts = []
     if drug_name:
-        parts.append(f"AREA[InterventionName]{drug_name}")
+        parts.append(drug_name)
     if condition:
-        parts.append(f"AREA[ConditionSearch]{condition}")
+        parts.append(condition)
     if sponsor:
-        parts.append(f"AREA[LeadSponsorName]{sponsor}")
+        parts.append(sponsor)
+    if start_year:
+        ey = end_year or 2099
+        parts.append(f"AREA[StartDate]RANGE[{start_year}-01-01,{ey}-12-31]")
     return " AND ".join(parts) if parts else ""
 
 
 def _build_filter_expr(
     trial_phase: Optional[list[str]],
-    country: Optional[str],
-    start_year: Optional[int],
-    end_year: Optional[int],
 ) -> dict[str, str]:
     """Build filter params for the API."""
     filters: dict[str, str] = {}
 
     if trial_phase:
-        # API expects comma-separated phase values
         phase_map = {
             "PHASE1": "PHASE1", "PHASE2": "PHASE2",
             "PHASE3": "PHASE3", "PHASE4": "PHASE4",
             "EARLY_PHASE1": "EARLY_PHASE1", "NA": "NA",
-            # also accept human-readable
             "Phase 1": "PHASE1", "Phase 2": "PHASE2",
             "Phase 3": "PHASE3", "Phase 4": "PHASE4",
         }
         mapped = [phase_map.get(p, p) for p in trial_phase]
-        filters["filter.advanced"] = f"AREA[Phase]{','.join(mapped)}"
-
-    if country:
-        filters["filter.geo"] = f"distance(0,0,20000)"  # wide net; filter in Python
-        # We'll post-filter by country in Python — the API geo filter needs lat/lon
-
-    if start_year or end_year:
-        sy = f"{start_year}-01-01" if start_year else "1900-01-01"
-        ey = f"{end_year}-12-31" if end_year else "2099-12-31"
-        filters["filter.advanced"] = (
-            filters.get("filter.advanced", "") +
-            f" AND AREA[StartDate]RANGE[{sy},{ey}]"
-        ).strip(" AND ")
+        filters["filter.phase"] = ",".join(mapped)
 
     return filters
 
@@ -98,19 +67,17 @@ async def fetch_trials(
     Fetch trials from ClinicalTrials.gov v2 API.
     Returns a flat list of trial dicts with normalized field names.
     """
-    query_expr = _build_query_expr(drug_name, condition, sponsor)
-    filter_params = _build_filter_expr(trial_phase, country, start_year, end_year)
+    query_expr = _build_query_expr(drug_name, condition, sponsor, start_year, end_year)
+    filter_params = _build_filter_expr(trial_phase)
 
     params: dict[str, Any] = {
         "format": "json",
-        "pageSize": min(max_results, 1000),
-        "fields": ",".join(DEFAULT_FIELDS),
+        "pageSize": min(max_results, 100),
     }
 
     if query_expr:
         params["query.term"] = query_expr
 
-    # Merge filter params
     params.update(filter_params)
 
     all_trials: list[dict[str, Any]] = []
@@ -133,7 +100,6 @@ async def fetch_trials(
 
             for study in studies:
                 trial = _normalize(study)
-                # Post-filter by country if specified
                 if country and not _matches_country(trial, country):
                     continue
                 all_trials.append(trial)
@@ -160,24 +126,19 @@ def _normalize(study: dict[str, Any]) -> dict[str, Any]:
     outcomes_mod = proto.get("outcomesModule", {})
     enrollment = design_mod.get("enrollmentInfo", {})
 
-    # Interventions
     interventions = interventions_mod.get("interventions", [])
     intervention_names = [i.get("name", "") for i in interventions]
     intervention_types = list({i.get("type", "") for i in interventions})
 
-    # Phases
     phases = design_mod.get("phases", [])
 
-    # Countries
     locations = locations_mod.get("locations", [])
     countries = list({loc.get("country", "") for loc in locations if loc.get("country")})
 
-    # Start date
     start_date_struct = status_mod.get("startDateStruct", {})
     start_date = start_date_struct.get("date", "")
     start_year = int(start_date[:4]) if start_date and len(start_date) >= 4 else None
 
-    # Primary outcome
     primary_outcomes = outcomes_mod.get("primaryOutcomes", [])
     primary_outcome = primary_outcomes[0].get("measure", "") if primary_outcomes else ""
 
@@ -205,7 +166,6 @@ def _normalize(study: dict[str, Any]) -> dict[str, Any]:
 
 
 def _phase_label(phases: list[str]) -> str:
-    """Return a clean human-readable phase label."""
     if not phases:
         return "N/A"
     mapping = {
